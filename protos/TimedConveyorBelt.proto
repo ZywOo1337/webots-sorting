@@ -1,0 +1,69 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/CorrugatedMetal.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Rubber.proto"
+
+PROTO TimedConveyorBelt [
+  field SFVec3f  translation 0 0 0
+  field SFRotation rotation 0 0 1 0
+  field SFString name "conveyor belt"
+  field SFVec3f size 1.5 0.5 0.6
+  field SFNode appearance CorrugatedMetal { }
+  field SFFloat borderThickness 0.03
+  field SFFloat borderHeight 0.01
+  field SFFloat speed 0.5
+  field SFFloat acceleration -1
+]
+{
+  Robot {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    controller "timed_conveyor_belt"
+    controllerArgs [
+      %<= '"' + fields.speed.value + '"' >%
+    ]
+    children [
+      Track {
+        translation 0 0 %<= 0.75 * fields.size.value.z >%
+        contactMaterial "belt_surface"
+        children [
+          Shape {
+            appearance Rubber {
+              type "dotted"
+              textureTransform TextureTransform {
+                scale %<= 4.0 * fields.size.value.x >% %<= 4.0 * fields.size.value.y >%
+              }
+            }
+            geometry DEF BELT_BOX Box {
+              size %<= fields.size.value.x >% %<= fields.size.value.y >% %<= 0.5 * fields.size.value.z >%
+            }
+          }
+        ]
+        boundingObject USE BELT_BOX
+        physics Physics {
+          density -1
+          mass 1
+        }
+        device [
+          LinearMotor {
+            name "belt_motor"
+            acceleration IS acceleration
+            maxVelocity %<= Math.abs(fields.speed.value) >%
+            maxForce 10
+            sound ""
+          }
+        ]
+        textureAnimation %<= 1 / fields.size.value.x >% 0
+      }
+      Shape {
+        appearance IS appearance
+        geometry Box {
+          size %<= fields.size.value.x + 2 * fields.borderThickness.value >%
+                %<= fields.size.value.y + 2 * fields.borderThickness.value >%
+                %<= fields.size.value.z >%
+        }
+      }
+    ]
+  }
+}
